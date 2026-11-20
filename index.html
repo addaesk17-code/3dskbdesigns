@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3DSKB DESIGNS | Design. Create. Inspire.</title>
+<meta name="description" content="3DSKB DESIGNS creative studio — brand identity, flyers, social graphics, corporate profiles, posters, stationery, advertising and packaging.">
+<style>
+:root{--ink:#111216;--orange:#ff7900;--orange2:#ff9a00;--paper:#fff;--muted:#6b6b72;--line:#e9e9ed;--soft:#f6f6f8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,Arial,Helvetica,sans-serif;color:var(--ink);background:var(--paper)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.wrap{width:min(1160px,92%);margin:auto}
+header{position:sticky;top:0;z-index:10;background:#111216;color:white;border-bottom:1px solid #26262b}
+nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.4px}
+.brand img{height:48px;width:60px;object-fit:contain;background:white;border-radius:8px}
+.brand span{font-size:18px}.brand em{font-style:normal;color:var(--orange)}
+.links{display:flex;gap:25px;align-items:center;font-size:14px;font-weight:700}
+.links a:hover{color:var(--orange)}
+.menu{display:none;background:none;border:1px solid #444;color:white;border-radius:8px;padding:8px 11px}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 80% 15%,#3b2514 0,#171719 40%,#111216 72%);color:white;padding:92px 0 78px}
+.hero:after{content:"";position:absolute;right:-140px;bottom:-220px;width:520px;height:520px;border:55px solid rgba(255,121,0,.18);border-radius:50%}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;align-items:center;position:relative;z-index:1}
+.kicker{color:var(--orange);font-weight:800;letter-spacing:2.5px;text-transform:uppercase;font-size:12px}
+h1{font-size:clamp(42px,6.2vw,76px);line-height:.98;letter-spacing:-3px;margin:18px 0 20px}
+h1 span{color:var(--orange)}
+.hero p{color:#c7c7cc;max-width:600px;line-height:1.7;font-size:17px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 21px;border-radius:8px;font-weight:800;font-size:14px;border:1px solid transparent}
+.primary{background:var(--orange);color:#111}.primary:hover{background:#ff9a00}
+.outline{border-color:#5c5c62;color:white}.outline:hover{border-color:var(--orange);color:var(--orange)}
+.hero-art{min-height:300px;display:grid;place-items:center}
+.art-card{width:min(340px,100%);aspect-ratio:1/1;border-radius:26px;background:linear-gradient(145deg,#ff8a00,#e72d83 52%,#243ce1);padding:16px;transform:rotate(5deg);box-shadow:0 25px 70px #0007}
+.art-inner{height:100%;border:1px solid #ffffff66;border-radius:18px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;color:white;background:linear-gradient(135deg,#111a28bb,#20112377)}
+.art-inner .big{font-weight:1000;font-size:62px;line-height:.9;letter-spacing:-3px}.art-inner small{font-weight:800;letter-spacing:2px}
+.art-inner .bottom{font-size:12px;letter-spacing:1.5px;font-weight:700}
+section{padding:78px 0}
+.section-head{text-align:center;max-width:760px;margin:0 auto 42px}
+.section-head h2{font-size:clamp(30px,4vw,44px);letter-spacing:-1.5px;margin:12px 0}
+.section-head p{color:var(--muted);line-height:1.7}
+.services{background:var(--soft)}
+.service-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.service{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;transition:.2s}
+.service:hover{transform:translateY(-4px);border-color:#ffc07c;box-shadow:0 12px 30px #1111110c}
+.num{font-size:12px;font-weight:900;color:var(--orange);letter-spacing:1px}
+.service h3{font-size:17px;line-height:1.25;margin:13px 0 9px}
+.service p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+.filters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 26px}
+.filter{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 15px;font-weight:700;font-size:12px}
+.filter.active,.filter:hover{background:var(--ink);color:white;border-color:var(--ink)}
+.projects{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.project{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:white}
+.project[hidden]{display:none}
+.preview{height:230px;display:grid;place-items:center;padding:20px;position:relative;overflow:hidden}
+.preview:before{content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff44;border-radius:50%;right:-80px;top:-70px}
+.preview .mock{z-index:1;width:90%;height:88%;padding:22px;border:1px solid #ffffff66;display:flex;flex-direction:column;justify-content:space-between;color:white;box-shadow:0 12px 30px #0003}
+.mock .mini{font-size:10px;letter-spacing:2px;font-weight:800}.mock .headline{font-size:27px;font-weight:1000;line-height:.95;letter-spacing:-1px}.mock .foot{font-size:10px;font-weight:700;letter-spacing:1px}
+.project-info{padding:16px 18px 20px}
+.project-info .tag{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--orange);font-weight:900}
+.project-info h3{margin:7px 0 6px;font-size:17px}
+.project-info p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.p1{background:linear-gradient(135deg,#171719,#282b36)}.p1 .headline{font-size:39px}
+.p2{background:linear-gradient(135deg,#ff8a00,#f5cf36)}.p2 .mock{background:#171719}.p2 .headline{color:#ffb900}
+.p3{background:linear-gradient(135deg,#0064bd,#1d36d7)}.p3 .headline{font-size:34px}
+.p4{background:linear-gradient(135deg,#efefef,#c5cbd5)}.p4 .mock{background:white;color:#161616;border-color:#ddd}
+.p5{background:linear-gradient(135deg,#461ba3,#e82a83)}.p5 .headline{font-size:30px}
+.p6{background:linear-gradient(135deg,#0f1116,#ff8400)}.p6 .mock{background:#161616}
+.p7{background:linear-gradient(135deg,#fd8a00,#ffbd3c)}.p7 .mock{background:#fff;color:#171717}
+.p8{background:linear-gradient(135deg,#202020,#393939)}.p8 .headline{color:#ff9200}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}
+.about-panel{background:#111216;color:white;border-radius:20px;padding:32px;position:relative;overflow:hidden}
+.about-panel h3{font-size:28px;margin:0 0 16px}.about-panel p{color:#c9c9cd;line-height:1.75}
+.values{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:24px}
+.value{border:1px solid #ffffff26;border-radius:9px;padding:12px;color:#fff;font-size:13px;font-weight:700}
+.about-copy h2{font-size:38px;letter-spacing:-1.5px;margin:12px 0}
+.about-copy p{color:var(--muted);line-height:1.8}
+.process{background:var(--soft)}
+.process-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.step{background:white;border:1px solid var(--line);border-radius:12px;padding:18px}
+.step b{color:var(--orange);font-size:12px}.step h3{font-size:15px;margin:12px 0 8px}.step p{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
+.contact{background:#111216;color:white}
+.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:42px}
+.contact h2{font-size:40px;letter-spacing:-1.5px;margin:12px 0}
+.contact p{color:#c7c7cc;line-height:1.75}
+.contact-card{background:#1d1d21;border:1px solid #38383d;border-radius:15px;padding:24px}
+label{display:block;font-size:12px;font-weight:800;margin:13px 0 7px}
+input,textarea,select{width:100%;padding:12px;border-radius:8px;background:#111216;border:1px solid #444;color:white;font:inherit}
+textarea{min-height:120px;resize:vertical}
+.contact-card button{width:100%;margin-top:16px;border:0}
+footer{background:#0a0a0b;color:#aaa;padding:22px 0;font-size:12px}
+footer .footrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer strong{color:white}
+@media(max-width:900px){.service-grid{grid-template-columns:repeat(2,1fr)}.projects{grid-template-columns:repeat(2,1fr)}.hero-grid{grid-template-columns:1fr}.hero-art{min-height:220px}.process-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){nav{min-height:68px}.brand img{height:40px;width:48px}.brand span{font-size:15px}.menu{display:block}.links{display:none;position:absolute;top:68px;left:0;right:0;background:#111216;padding:18px 5%;flex-direction:column;align-items:flex-start;border-top:1px solid #333}.links.open{display:flex}.hero{padding:62px 0}.hero-grid{gap:16px}h1{letter-spacing:-2px}.hero p{font-size:15px}.art-card{width:250px}.art-inner .big{font-size:52px}section{padding:58px 0}.service-grid,.projects{grid-template-columns:1fr}.preview{height:250px}.about-grid,.contact-grid{grid-template-columns:1fr}.process-grid{grid-template-columns:repeat(2,1fr)}.section-head{margin-bottom:30px}.about-copy h2,.contact h2{font-size:32px}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<nav>
+<a class="brand" href="#home"><img src="logo.png" alt="3DSKB Designs logo"><span>3DSKB <em>DESIGNS</em></span></a>
+<button class="menu" id="menuBtn" aria-label="Toggle navigation">☰</button>
+<div class="links" id="navLinks">
+<a href="#home">Home</a><a href="#services">Services</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#process">Process</a><a href="#contact">Contact</a>
+</div>
+</nav>
+</div>
+</header>
+
+<main>
+<section class="hero" id="home">
+<div class="wrap hero-grid">
+<div>
+<div class="kicker">Creative Graphic Design Studio</div>
+<h1>DESIGN.<br><span>CREATE.</span><br>INSPIRE.</h1>
+<p>We turn ideas into bold visual experiences. From branding and promotional designs to digital graphics, we help your business make a memorable impression.</p>
+<div class="ctas"><a class="btn primary" href="#projects">Explore Our Work ↗</a><a class="btn outline" href="#contact">Start a Project</a></div>
+</div>
+<div class="hero-art"><div class="art-card"><div class="art-inner"><small>3DSKB / CREATIVE STUDIO</small><div class="big">IDEAS<br>INTO<br><span style="color:#ff9a00">IMPACT.</span></div><div class="bottom">DESIGN • CREATE • INSPIRE</div></div></div></div>
+</div>
+</section>
+
+<section id="services" class="services">
+<div class="wrap">
+<div class="section-head"><div class="kicker">What We Do</div><h2>Creative Services, Built for Your Brand</h2><p>Thoughtful design solutions to help you communicate clearly, look professional and stand out.</p></div>
+<div class="service-grid">
+<div class="service"><div class="num">01 / BRANDING</div><h3>Brand Identity & Logo Design</h3><p>Distinctive visual identities that make your brand memorable and recognizable.</p></div>
+<div class="service"><div class="num">02 / PROMOTION</div><h3>Flyer & Promotional Design</h3><p>Eye-catching flyers that share your offers, events and messages with clarity.</p></div>
+<div class="service"><div class="num">03 / DIGITAL</div><h3>Social Media Graphics</h3><p>Scroll-stopping content graphics for social platforms and digital campaigns.</p></div>
+<div class="service"><div class="num">04 / CORPORATE</div><h3>Corporate Profile & Brochure</h3><p>Professional layouts that tell your company story and showcase your services.</p></div>
+<div class="service"><div class="num">05 / PRINT</div><h3>Poster & Banner Design</h3><p>Promotional visuals designed to attract attention in print and public spaces.</p></div>
+<div class="service"><div class="num">06 / STATIONERY</div><h3>Business Card & Stationery</h3><p>Coordinated business cards and stationery for a polished corporate image.</p></div>
+<div class="service"><div class="num">07 / MARKETING</div><h3>Advertising & Marketing Design</h3><p>Creative campaign graphics that help promote products, services and ideas.</p></div>
+<div class="service"><div class="num">08 / PACKAGING</div><h3>Packaging & Product Labels</h3><p>Product packaging and labels that complement your product and brand.</p></div>
+</div>
+</div>
+</section>
+
+<section id="projects">
+<div class="wrap">
+<div class="section-head"><div class="kicker">Selected Work</div><h2>Our Creative Projects</h2><p>A collection of concept examples across different design categories. Replace these mockups with your real projects as your portfolio grows.</p></div>
+<div class="filters">
+<button class="filter active" data-filter="all">All Projects</button><button class="filter" data-filter="brand">Branding</button><button class="filter" data-filter="promo">Flyers</button><button class="filter" data-filter="social">Social Media</button><button class="filter" data-filter="corporate">Corporate</button><button class="filter" data-filter="print">Print</button><button class="filter" data-filter="packaging">Packaging</button>
+</div>
+<div class="projects">
+<article class="project" data-category="brand"><div class="preview p1"><div class="mock"><div class="mini">IDENTITY CONCEPT</div><div class="headline">MAKE<br>YOUR MARK.</div><div class="foot">BRAND • STRATEGY • DESIGN</div></div></div><div class="project-info"><div class="tag">Brand Identity</div><h3>Brand Identity Concept</h3><p>Building a distinctive visual direction and identity for a modern brand.</p></div></article>
+<article class="project" data-category="promo"><div class="preview p2"><div class="mock"><div class="mini">PROMO / CAMPAIGN</div><div class="headline">BIG IDEAS.<br>BETTER<br>BUSINESS.</div><div class="foot">YOUR NEXT CHAPTER STARTS HERE</div></div></div><div class="project-info"><div class="tag">Promotional Flyer</div><h3>Business Promotion</h3><p>A bold promotional layout designed to make an offer easy to notice.</p></div></article>
+<article class="project" data-category="social"><div class="preview p3"><div class="mock"><div class="mini">SOCIAL / CREATIVE</div><div class="headline">DREAM<br>BIG.<br>DO MORE.</div><div class="foot">A MESSAGE THAT MOVES</div></div></div><div class="project-info"><div class="tag">Social Media</div><h3>Motivational Campaign</h3><p>Digital artwork created to inspire and engage an online audience.</p></div></article>
+<article class="project" data-category="corporate"><div class="preview p4"><div class="mock"><div class="mini">COMPANY OVERVIEW</div><div class="headline">YOUR<br>COMPANY.<br>YOUR STORY.</div><div class="foot">PROFILE • SERVICES • VALUES</div></div></div><div class="project-info"><div class="tag">Corporate Brochure</div><h3>Company Profile Layout</h3><p>A clean, structured layout for introducing an organisation and its services.</p></div></article>
+<article class="project" data-category="print"><div class="preview p5"><div class="mock"><div class="mini">EVENT / 2026</div><div class="headline">CREATIVE<br>ENERGY.</div><div class="foot">CONNECT • LEARN • GROW</div></div></div><div class="project-info"><div class="tag">Poster Design</div><h3>Event Poster Concept</h3><p>A colourful poster composition for an event or creative campaign.</p></div></article>
+<article class="project" data-category="print"><div class="preview p6"><div class="mock"><div class="mini">3DSKB DESIGNS</div><div class="headline">YOUR<br>BRAND.<br>YOUR WAY.</div><div class="foot">BUSINESS CARD CONCEPT</div></div></div><div class="project-info"><div class="tag">Business Stationery</div><h3>Business Card Concept</h3><p>Minimal stationery direction with strong typography and contrast.</p></div></article>
+<article class="project" data-category="promo"><div class="preview p7"><div class="mock"><div class="mini">PRODUCT / LABEL</div><div class="headline">PURE.<br>FRESH.<br>LOCAL.</div><div class="foot">PACKAGED WITH PURPOSE</div></div></div><div class="project-info"><div class="tag">Packaging & Label</div><h3>Product Label Concept</h3><p>A product label concept designed to create a clear shelf identity.</p></div></article>
+<article class="project" data-category="packaging"><div class="preview p8"><div class="mock"><div class="mini">VISUAL CAMPAIGN</div><div class="headline">DESIGN.<br>CREATE.<br>INSPIRE.</div><div class="foot">CREATIVE MARKETING CONCEPT</div></div></div><div class="project-info"><div class="tag">Advertising</div><h3>Marketing Visual</h3><p>A campaign graphic concept built around an energetic visual message.</p></div></article>
+</div>
+</div>
+</section>
+
+<section id="about">
+<div class="wrap about-grid">
+<div class="about-panel"><div class="kicker">Our Approach</div><h3>Creativity with Purpose.</h3><p>Great design goes beyond appearance. It tells a story, builds recognition, communicates value and helps brands connect with people.</p><div class="values"><div class="value">Creativity</div><div class="value">Professionalism</div><div class="value">Quality</div><div class="value">Commitment</div></div></div>
+<div class="about-copy"><div class="kicker">About 3DSKB Designs</div><h2>We bring your ideas to life.</h2><p>3DSKB DESIGNS is a creative graphic design brand dedicated to transforming ideas into visually compelling designs. We create professional and impactful visuals for businesses, organisations and individuals.</p><p>Our mission is to deliver creative design solutions that help brands communicate, connect and grow. We value originality, attention to detail and purposeful design.</p><a class="btn primary" href="#contact">Let's Collaborate ↗</a></div>
+</div>
+</section>
+
+<section class="process" id="process">
+<div class="wrap">
+<div class="section-head"><div class="kicker">Simple & Collaborative</div><h2>Our Design Process</h2><p>From first conversation to final files, we keep the process clear and collaborative.</p></div>
+<div class="process-grid">
+<div class="step"><b>STEP 01</b><h3>Discover</h3><p>We learn about your goals, audience and design needs.</p></div>
+<div class="step"><b>STEP 02</b><h3>Plan</h3><p>We shape a creative direction for the project.</p></div>
+<div class="step"><b>STEP 03</b><h3>Create</h3><p>We craft your design with care and attention to detail.</p></div>
+<div class="step"><b>STEP 04</b><h3>Refine</h3><p>We review feedback and make agreed refinements.</p></div>
+<div class="step"><b>STEP 05</b><h3>Deliver</h3><p>We provide final artwork in agreed formats.</p></div>
+</div>
+</section>
+
+<section class="contact" id="contact">
+<div class="wrap contact-grid">
+<div><div class="kicker">Have a project in mind?</div><h2>Let's Work<br><span style="color:var(--orange)">Together.</span></h2><p>Have a design idea, business launch, event or campaign coming up? Tell us what you need. Let's create something that makes your brand stand out.</p><p><strong>3DSKB DESIGNS</strong><br>Design • Create • Inspire</p></div>
+<form class="contact-card" id="contactForm"><h3 style="margin-top:0">Start a Project</h3><label for="name">Your Name</label><input id="name" name="name" placeholder="Enter your name" required><label for="email">Email Address</label><input id="email" name="email" type="email" placeholder="Enter your email" required><label for="service">What do you need?</label><select id="service" name="service"><option>Brand Identity & Logo Design</option><option>Flyer & Promotional Design</option><option>Social Media Graphics Design</option><option>Corporate Profile & Brochure Design</option><option>Poster & Banner Design</option><option>Business Card & Stationery Design</option><option>Advertising & Marketing Design</option><option>Packaging & Product Label Design</option><option>Other</option></select><label for="message">Project Details</label><textarea id="message" name="message" placeholder="Tell us a little about your project..." required></textarea><button class="btn primary" type="submit">Send Project Request ↗</button><p style="font-size:11px;color:#999;margin-bottom:0">This opens your email app. Update the contact email in the website code before publishing.</p></form>
+</div>
+</section>
+</main>
+<footer><div class="wrap footrow"><div><strong>3DSKB DESIGNS</strong> · Design • Create • Inspire</div><div>© <span id="year"></span> 3DSKB DESIGNS. All rights reserved.</div></div></footer>
+<script>
+const menuBtn=document.getElementById('menuBtn'), navLinks=document.getElementById('navLinks');
+menuBtn.addEventListener('click',()=>navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navLinks.classList.remove('open')));
+document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.filter').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+ const chosen=btn.dataset.filter;document.querySelectorAll('.project').forEach(card=>card.hidden=chosen!=='all'&&card.dataset.category!==chosen);
+}));
+document.getElementById('year').textContent=new Date().getFullYear();
+document.getElementById('contactForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const recipient='YOUR_EMAIL_HERE';
+ const f=e.target;
+ const subject=encodeURIComponent('Project inquiry — 3DSKB DESIGNS');
+ const body=encodeURIComponent('Name: '+f.name.value+'\nEmail: '+f.email.value+'\nService: '+f.service.value+'\n\nProject details:\n'+f.message.value);
+ window.location.href='mailto:'+recipient+'?subject='+subject+'&body='+body;
+});
+</script>
+</body>
+</html>
