@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+/* Brand tokens (from the original site: ink + orange). The full visual
+   direction is decided after the UI references are chosen. */
+@theme inline {
+  --color-ink: #111216;
+  --color-ink-2: #1b1c21;
+  --color-paper: #ffffff;
+  --color-soft: #f5f5f7;
+  --color-line: #e7e7ec;
+  --color-muted: #6b6b72;
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-night: var(--night);
+  --color-cream: var(--cream);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-shoulders);
+  --font-serif: var(--font-instrument);
+}
+
+/* Palette. A (default): warm black, cream, orange, a touch of mint.
+   B: same base with cobalt blue as the accent. Switch with data-palette="b" on <html>. */
+:root {
+  --night: #15120f;
+  --cream: #f3eee4;
+  --brand: #ff7900;
+  --brand-ink: #b84a00; /* darker orange for small text on cream (4.5:1) */
+  --accent: #8eebc6;
+  --on-accent: #15120f;
+}
+:root[data-palette="b"] {
+  --accent: #2b4bff;
+  --on-accent: #ffffff;
+}
+
+/* ---------- Public site motion (all CSS, so it runs before JavaScript loads) ---------- */
+@keyframes curtain {
+  0%, 35% { transform: translateY(0); }
+  100% { transform: translateY(-100%); }
+}
+@keyframes rise {
+  from { transform: translateY(110%) rotate(4deg); }
+  to { transform: translateY(0) rotate(0); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes float {
+  50% { transform: translateY(-14px) rotate(3deg); }
+}
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+@keyframes cue {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(200%); }
+}
+
+@utility animate-curtain {
+  animation: curtain 1.1s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+@utility animate-rise {
+  animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility animate-fade-up {
+  animation: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@utility animate-marquee {
+  animation: marquee var(--marquee-speed, 30s) linear infinite;
+}
+@utility animate-spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+@utility animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+@utility animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmer 2.4s linear infinite;
+}
+@utility animate-cue {
+  animation: cue 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@utility text-outline {
+  /* Fill with the background colour and paint the stroke underneath it, so the
+     overlapping strokes inside variable-font letters stay hidden. */
+  -webkit-text-fill-color: var(--outline-fill, var(--color-night));
+  -webkit-text-stroke: var(--stroke-w, 3px) currentColor;
+  paint-order: stroke fill;
+}
+/* Film grain over dark sections, for a printed, tactile feel. */
+@utility grain {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important; /* stops looping animations instead of flickering */
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Shared form and button styles (admin + forms), in the site's poster style */
+@utility field {
+  @apply block w-full rounded-xl border-[1.5px] border-night/15 bg-white px-3.5 py-2.5 text-sm text-night outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/15;
+}
+@utility label {
+  @apply mb-1.5 block font-mono text-[11px] tracking-widest text-night/55 uppercase;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border-2 px-5 py-2.5 text-sm font-semibold transition disabled:pointer-events-none disabled:opacity-50;
+  transition-timing-function: cubic-bezier(0.2, 1.6, 0.4, 1);
+  &:hover { transform: translateY(-2px) rotate(-1deg); }
+}
+@utility btn-primary {
+  @apply btn border-night bg-brand text-night shadow-[3px_3px_0_var(--color-night)] hover:shadow-[5px_5px_0_var(--color-night)];
+}
+@utility btn-ghost {
+  @apply btn border-night bg-white text-night hover:bg-cream;
+}
+@utility btn-danger {
+  @apply btn border-red-600 bg-white text-red-600 hover:bg-red-50;
+}
+/* A card with a thick outline and a hard offset shadow. */
+@utility panel {
+  @apply rounded-[20px] border-2 border-night bg-white shadow-[6px_6px_0_var(--color-night)];
+}
+
+/* ---------- Poster-wall pieces (hero fan, stickers, hand-drawn marks) ---------- */
+@keyframes rise-ch {
+  from { transform: translateY(36%) rotate(6deg); opacity: 0; }
+}
+@keyframes wobble {
+  50% { transform: rotate(14deg) scale(1.06); }
+}
+@keyframes deal {
+  from { transform: translate(-50%, -50%) rotate(0deg) scale(0.9); opacity: 0; }
+}
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); }
+  100% { box-shadow: 0 0 0 11px transparent; }
+}
+
+/* Giant name: each letter rises in, and wiggles when hovered. */
+.ch {
+  display: inline-block;
+  animation: rise-ch 0.9s cubic-bezier(0.2, 1.2, 0.3, 1) backwards;
+  animation-delay: calc(0.7s + var(--n) * 55ms);
+  transition: transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1), color 0.2s;
+}
+.ch:hover { transform: translateY(-6%) rotate(-3deg); color: var(--color-accent); }
+
+/* Work fanned out like a hand of cards; spreads on hover and leans with the mouse. */
+.fan {
+  --w: clamp(104px, 15vw, 230px);
+  --sp: 1;
+  --px: 0;
+  --py: 0;
+  position: relative;
+  height: calc(var(--w) * 1.55);
+}
+.fan:hover { --sp: 1.16; }
+.pc {
+  --lift: 0;
+  --rm: 1;
+  --sc: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--w);
+  aspect-ratio: 4 / 5;
+  z-index: var(--z);
+  transform: translate(-50%, -50%)
+    translate(calc(var(--i) * var(--w) * 0.58 * var(--sp) + var(--px) * var(--i) * 12px),
+      calc((var(--dy) + var(--lift)) * var(--w) + var(--py) * var(--i) * 4px))
+    rotate(calc((var(--i) * 7deg + var(--px) * 2.4deg) * var(--rm))) scale(var(--sc));
+  transition: transform 0.5s cubic-bezier(0.2, 1.25, 0.3, 1);
+  animation: deal 0.9s cubic-bezier(0.2, 1.25, 0.3, 1) backwards;
+  animation-delay: calc(1.1s + var(--k) * 80ms);
+}
+.pc:hover, .pc:focus-visible { --lift: -0.09; --rm: 0; --sc: 1.08; z-index: 20; }
+.pc .pl {
+  position: absolute; left: 50%; bottom: -12px; white-space: nowrap; opacity: 0;
+  transform: translateX(-50%) translateY(6px); transition: 0.2s;
+}
+.pc:hover .pl, .pc:focus-visible .pl { opacity: 1; transform: translateX(-50%); }
+
+/* Stickers: white-outlined shapes with a hard shadow that slowly wobble. */
+.sticker {
+  position: absolute; z-index: 2; pointer-events: none; overflow: visible;
+  filter: drop-shadow(5px 6px 0 var(--color-night));
+  animation: wobble 7s ease-in-out infinite;
+}
+.sticker path { stroke: #fff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+
+.pulse-dot {
+  display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--color-accent); animation: pulse-dot 2s infinite;
+}
+
+/* Buttons tip up a little when hovered. */
+@utility btn-pop {
+  transition: transform 0.2s cubic-bezier(0.2, 1.6, 0.4, 1), background-color 0.2s, color 0.2s, border-color 0.2s;
+  &:hover { transform: translateY(-3px) rotate(-1.2deg); }
+}
+
+/* Palette preview switch (dev only): highlight the active choice. */
+:root:not([data-palette="b"]) .pal-a,
+:root[data-palette="b"] .pal-b {
+  background: var(--accent);
+  color: var(--on-accent);
+}
