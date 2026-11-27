@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/#about", label: "About" },
   { href: "/#process", label: "Process" },
   { href: "/contact", label: "Contact" },
+  { href: "/account", label: "Account" },
 ];
 
 export function SiteHeader({ name }: { name: string }) {
@@ -53,6 +54,10 @@ export function SiteHeader({ name }: { name: string }) {
                 <span className="absolute inset-x-4 bottom-1 h-px origin-left scale-x-0 bg-brand transition-transform duration-300 group-hover:scale-x-100" />
               </Link>
             ))}
+            {/* Pages are static, so this can't know who's signed in: /account sends signed-out visitors to sign in. */}
+            <Link href="/account" className="rounded-full px-4 py-2 text-sm font-medium text-white/75 transition hover:text-white">
+              Account
+            </Link>
             <Link href="/contact" className="ml-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-night transition hover:bg-white">
               Let&apos;s talk
             </Link>

@@ -134,7 +134,9 @@ export async function signInAction(_prev: FormState, form: FormData): Promise<Fo
     await recordEvent("login", ipKey, emailKey);
     return { error: "Email or password is wrong." };
   }
-  await Promise.all([clearEvents("login", ipKey), clearEvents("login", emailKey)]);
+  // Only the email's counter: customers can sign in here too, and clearing the IP's would
+  // let any account holder reset the per-IP limit between guesses.
+  await clearEvents("login", emailKey);
   redirect("/admin");
 }
 
