@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
+import { PasswordField } from "./password-field";
 import {
   forgotPasswordAction,
   resetPasswordAction,
@@ -43,8 +44,8 @@ export function SignUpForm() {
   if (state?.step === "reset" && state.email) return <ResetForm email={state.email} first={state} label="Choose a password (8+ characters)" />;
   return (
     <form action={action} className="mt-8 space-y-5">
-      <Field id="name" name="name" label="Your name" autoComplete="name" maxLength={80} />
-      <Field id="email" name="email" label="Email" type="email" autoComplete="email" maxLength={200} />
+      <Field id="name" name="name" label="Your name" autoComplete="name" maxLength={80} defaultValue={state?.name} />
+      <Field id="email" name="email" label="Email" type="email" autoComplete="email" maxLength={200} defaultValue={state?.email} />
       <p className="text-sm text-night/60">We&apos;ll email you a code to confirm it&apos;s you, then you choose a password.</p>
       <Notice state={state} />
       <button type="submit" disabled={pending} className="btn-primary w-full py-3 text-base">
@@ -56,10 +57,15 @@ export function SignUpForm() {
 
 export function UserSignInForm() {
   const [state, action, pending] = useActionState(userSignInAction, null);
+  // Seeing the sign-in form means the "signed in" display hint is stale (e.g. the session
+  // expired), so drop it and let the header offer Sign in again.
+  useEffect(() => {
+    document.cookie = "signed_in=; path=/; max-age=0";
+  }, []);
   return (
     <form action={action} className="mt-8 space-y-5">
-      <Field id="email" name="email" label="Email" type="email" autoComplete="email" maxLength={200} />
-      <Field id="password" name="password" label="Password" type="password" autoComplete="current-password" />
+      <Field id="email" name="email" label="Email" type="email" autoComplete="email" maxLength={200} defaultValue={state?.email} />
+      <PasswordField label="Password" autoComplete="current-password" />
       <Notice state={state} />
       <button type="submit" disabled={pending} className="btn-primary w-full py-3 text-base">
         {pending ? "Signing in…" : "Sign in"}
@@ -80,7 +86,7 @@ function ResetForm({ email, first, label = "New password (8+ characters)" }: { e
       <input type="hidden" name="email" value={email} />
       <p className="text-sm text-night/70">Code sent to <strong className="text-night">{email}</strong></p>
       <CodeField />
-      <Field id="password" name="password" label={label} type="password" autoComplete="new-password" minLength={8} maxLength={128} />
+      <PasswordField label={label} autoComplete="new-password" minLength={8} maxLength={128} />
       <Notice state={state} />
       <button type="submit" disabled={pending} className="btn-primary w-full py-3 text-base">
         {pending ? "Saving…" : "Save password"}
@@ -97,7 +103,7 @@ export function ForgotPasswordForm() {
   if (state?.step === "reset" && state.email) return <ResetForm email={state.email} first={state} />;
   return (
     <form action={action} className="mt-8 space-y-5">
-      <Field id="email" name="email" label="Email" type="email" autoComplete="email" maxLength={200} />
+      <Field id="email" name="email" label="Email" type="email" autoComplete="email" maxLength={200} defaultValue={state?.email} />
       <Notice state={state} />
       <button type="submit" disabled={pending} className="btn-primary w-full py-3 text-base">
         {pending ? "Sending…" : "Email me a code"}

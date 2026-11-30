@@ -1,10 +1,11 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
 import { getAuth } from "@/lib/auth/server";
+import { clearSignedInHint, setSignedInHint } from "@/lib/auth/hint";
 import { isEmail } from "@/lib/links";
-import { clearEvents, clientIp, countRecent, hashKey, recordEvent } from "@/lib/rate-limit";
+import { attempt, clearEvents, clientIp, forget, hashKey } from "@/lib/rate-limit";
 
 // Customer sign-up and sign-in, all on the server.
 //
@@ -18,6 +19,7 @@ export type AuthState = {
   ok?: string;
   step?: "reset";
   email?: string;
+  name?: string;
   done?: boolean;
 } | null;
 
@@ -34,12 +36,6 @@ function password(form: FormData): string {
 
 const PASSWORD_RULE = "Use a password of 8 to 128 characters.";
 const okPassword = (p: string) => p.length >= 8 && p.length <= 128;
-
-/** True when any key already has `max` events in the bucket within `minutes`. */
-async function limited(bucket: string, keys: string[], max: number, minutes: number): Promise<boolean> {
-  const counts = await Promise.all(keys.map((k) => countRecent(bucket, k, minutes)));
-  return counts.some((n) => n >= max);
-}
 
 const TOO_MANY = "Too many attempts. Try again in 15 minutes.";
 const UNREACHABLE = "We couldn't reach the sign-in service. Please try again in a moment.";
@@ -58,15 +54,50 @@ const emailOtp = () => getAuth().emailOtp as EmailOtp;
 /** Emails a password code, at most 3 per 15 minutes per IP and per email. */
 async function sendCode(email: string): Promise<string | null> {
   const keys = [hashKey(await clientIp()), hashKey(email)];
-  if (await limited("otp-send", keys, 3, 15)) return TOO_MANY;
-  await recordEvent("otp-send", ...keys);
+  if ((await attempt("otp-send", keys, 3, 15)).over) return TOO_MANY;
   await emailOtp().sendVerificationOtp({ email, type: "forget-password" });
   return null;
 }
 
+/**
+ * Runs a form action, turning a database or network failure into a friendly message
+ * instead of the error page. Nothing is skipped on failure: the rate-limit checks
+ * throw before Neon is called, so an outage fails closed. Redirects pass through.
+ */
+async function friendly(
+  action: (prev: AuthState, form: FormData) => Promise<AuthState>,
+  prev: AuthState,
+  form: FormData,
+): Promise<AuthState> {
+  // React clears a form after each submit, so an error sends back what was typed
+  // (never the password) for the fields to start from.
+  const typed = (res: AuthState): AuthState =>
+    res?.error && !res.step ? { ...res, name: str(form, "name", 80), email: str(form, "email", 200) } : res;
+  try {
+    return typed(await action(prev, form));
+  } catch (e) {
+    unstable_rethrow(e);
+    console.error("[account] action failed:", e instanceof Error ? e.message : e);
+    return typed({ ...(prev?.step ? { step: prev.step, email: prev.email } : {}), error: UNREACHABLE });
+  }
+}
+
+export async function signUpAction(prev: AuthState, form: FormData) {
+  return friendly(signUp, prev, form);
+}
+export async function userSignInAction(prev: AuthState, form: FormData) {
+  return friendly(signIn, prev, form);
+}
+export async function forgotPasswordAction(prev: AuthState, form: FormData) {
+  return friendly(forgotPassword, prev, form);
+}
+export async function resetPasswordAction(prev: AuthState, form: FormData) {
+  return friendly(resetPassword, prev, form);
+}
+
 // ---------- sign up ----------
 
-export async function signUpAction(_prev: AuthState, form: FormData): Promise<AuthState> {
+async function signUp(_prev: AuthState, form: FormData): Promise<AuthState> {
   const name = str(form, "name", 80);
   const email = str(form, "email", 200).toLowerCase();
   if (!name) return { error: "Enter your name." };
@@ -74,8 +105,7 @@ export async function signUpAction(_prev: AuthState, form: FormData): Promise<Au
 
   // Every attempt counts, so nobody can mass-create accounts from one address.
   const ipKey = hashKey(await clientIp());
-  if (await limited("signup", [ipKey], 5, 60)) return { error: "Too many sign-ups. Try again in an hour." };
-  await recordEvent("signup", ipKey);
+  if ((await attempt("signup", [ipKey], 5, 60)).over) return { error: "Too many sign-ups. Try again in an hour." };
 
   const placeholder = randomBytes(32).toString("base64url");
   const { error } = await getAuth().signUp.email({ name, email, password: placeholder });
@@ -92,19 +122,22 @@ export async function signUpAction(_prev: AuthState, form: FormData): Promise<Au
 
 // ---------- sign in ----------
 
-export async function userSignInAction(_prev: AuthState, form: FormData): Promise<AuthState> {
+async function signIn(_prev: AuthState, form: FormData): Promise<AuthState> {
   const email = str(form, "email", 200).toLowerCase();
   const pw = password(form);
   if (!email || !pw) return { error: "Enter your email and password." };
 
   const ipKey = hashKey(await clientIp());
   const emailKey = hashKey(email);
-  if (await limited("user-login", [ipKey, emailKey], 5, 15)) return { error: TOO_MANY };
+  const tried = await attempt("user-login", [ipKey, emailKey], 5, 15);
+  if (tried.over) return { error: TOO_MANY };
 
   const { error } = await getAuth().signIn.email({ email, password: pw });
   if (error) {
-    if (outage(error)) return { error: UNREACHABLE };
-    await recordEvent("user-login", ipKey, emailKey);
+    if (outage(error)) {
+      await forget(tried.ids); // an outage isn't a wrong guess
+      return { error: UNREACHABLE };
+    }
     // Only reached with the right password, which our sign-up never hands out before the
     // email is proven, so this is an account made outside the site.
     if (error.code === "email_not_confirmed") {
@@ -112,20 +145,21 @@ export async function userSignInAction(_prev: AuthState, form: FormData): Promis
     }
     return { error: "Email or password is wrong." };
   }
-  // Only the email's counter: clearing the IP's would let anyone with an account reset
-  // the per-IP limit by signing in to it between guesses at other accounts.
-  await clearEvents("user-login", emailKey);
+  // A success drops only its own attempt from the IP's count (clearing the IP's would let
+  // anyone with an account reset the limit between guesses at other accounts).
+  // Best-effort: a cleanup hiccup must not report a sign-in that worked as a failure.
+  await Promise.all([forget(tried.ids).catch(() => {}), clearEvents("user-login", emailKey).catch(() => {}), setSignedInHint()]);
   redirect("/account");
 }
 
 export async function userSignOutAction() {
-  await getAuth().signOut();
+  await Promise.all([getAuth().signOut(), clearSignedInHint()]);
   redirect("/");
 }
 
 // ---------- password (sign-up step 2, and forgot password) ----------
 
-export async function forgotPasswordAction(_prev: AuthState, form: FormData): Promise<AuthState> {
+async function forgotPassword(_prev: AuthState, form: FormData): Promise<AuthState> {
   const email = str(form, "email", 200).toLowerCase();
   if (!isEmail(email)) return { error: "Enter a valid email address." };
   const err = await sendCode(email);
@@ -134,7 +168,7 @@ export async function forgotPasswordAction(_prev: AuthState, form: FormData): Pr
   return { step: "reset", email, ok: "If there's an account for that email, we've sent it a 6-digit code." };
 }
 
-export async function resetPasswordAction(_prev: AuthState, form: FormData): Promise<AuthState> {
+async function resetPassword(_prev: AuthState, form: FormData): Promise<AuthState> {
   const email = str(form, "email", 200).toLowerCase();
   if (!isEmail(email)) return { error: "Something went wrong. Start again." };
 
@@ -149,17 +183,22 @@ export async function resetPasswordAction(_prev: AuthState, form: FormData): Pro
   if (!okPassword(pw)) return { step: "reset", email, error: PASSWORD_RULE };
   // 10 wrong codes per IP in 15 minutes; Neon also limits tries per code.
   const ipKey = hashKey(await clientIp());
-  if (await limited("otp-check", [ipKey], 10, 15)) return { step: "reset", email, error: TOO_MANY };
+  const tried = await attempt("otp-check", [ipKey], 10, 15);
+  if (tried.over) return { step: "reset", email, error: TOO_MANY };
 
   // Sets the password, verifies the email and signs out every other session.
   const { error } = await emailOtp().resetPassword({ email, otp, password: pw });
+  // Only wrong codes count: outages and a rejected password (checked before the code) don't.
+  if (!error || outage(error) || error.code === "weak_password") await forget(tried.ids).catch(() => {}); // best-effort
   if (outage(error)) return { step: "reset", email, error: UNREACHABLE };
   if (error) {
     if (error.code === "weak_password") return { step: "reset", email, error: PASSWORD_RULE };
-    await recordEvent("otp-check", ipKey);
     return { step: "reset", email, error: "That code is wrong or has expired. Send a new one if you need to." };
   }
   const signedIn = await getAuth().signIn.email({ email, password: pw });
-  if (!signedIn.error) redirect("/account");
+  if (!signedIn.error) {
+    await setSignedInHint();
+    redirect("/account");
+  }
   return { done: true, ok: "Password set. Sign in with your new password." };
 }

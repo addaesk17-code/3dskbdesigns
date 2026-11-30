@@ -20,7 +20,8 @@ so visitors never wait on the database.
    organization plugin; the site doesn't use it.
    For production, add your own email provider (SMTP) so codes arrive reliably.
    Create the admin user in the Neon Console (Auth > Users) and mark the email verified.
-   Only verified emails listed in `ADMIN_EMAILS` can open `/admin`.
+   Only verified emails listed in `ADMIN_EMAILS` can open `/admin`. Also set `ADMIN_USER_IDS`
+   to the admin's user id (Neon Console > Auth > Users), so admin is tied to that account.
 2. **ImageKit**: create a free account and copy the URL endpoint and the public and private keys.
 3. Copy `.env.example` to `.env.local` and fill it in. `ADMIN_EMAILS` must match the admin user's email.
 4. Install and create the tables:

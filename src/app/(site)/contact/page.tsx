@@ -5,6 +5,7 @@ import { Reveal } from "@/components/reveal";
 import { ContactForm } from "@/components/contact-form";
 import { Drawn, Magnetic, SQUIGGLE } from "@/components/fx";
 import { ChatIcon } from "@/components/whatsapp-fab";
+import { AccountInvite } from "@/components/account-invite";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -72,6 +73,7 @@ export default async function ContactPage() {
             delay={0.1}
           />
         </div>
+        <AccountInvite className="mx-auto mt-8 w-[min(1200px,92%)] md:mt-10" />
         {email && (
           <Reveal className="mx-auto mt-10 w-[min(1200px,92%)]">
             <p className="font-mono text-xs tracking-widest text-white/50 uppercase">

@@ -29,6 +29,26 @@ export async function countRecent(bucket: string, key: string, minutes: number):
   return rows[0]?.n ?? 0;
 }
 
+/**
+ * Records an attempt first, then counts it with the earlier ones, so requests sent at
+ * the same moment can't all slip under the limit (checking before recording would let
+ * a burst through). `over` is true once any key has more than `max` attempts within
+ * `minutes`; `ids` are the new rows, for forget() when the attempt shouldn't count.
+ */
+export async function attempt(bucket: string, keys: string[], max: number, minutes: number): Promise<{ over: boolean; ids: number[] }> {
+  const [inserted] = await sql().transaction((tx) => [
+    tx`insert into rate_events (bucket, key) select ${bucket}, k from unnest(${keys}::text[]) as k returning id`,
+    tx`delete from rate_events where created_at < now() - interval '1 day'`,
+  ]);
+  const counts = await Promise.all(keys.map((k) => countRecent(bucket, k, minutes)));
+  return { over: counts.some((n) => n > max), ids: (inserted as { id: number | string }[]).map((r) => Number(r.id)) };
+}
+
+/** Removes attempts recorded by attempt(): a sign-in that succeeded, or one that never reached Neon. */
+export async function forget(ids: number[]): Promise<void> {
+  if (ids.length) await sql()`delete from rate_events where id = any(${ids}::bigint[])`;
+}
+
 export async function recordEvent(bucket: string, ...keys: string[]): Promise<void> {
   const db = sql();
   await db.transaction((tx) => [
