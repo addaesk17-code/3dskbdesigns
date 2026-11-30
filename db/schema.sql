@@ -66,3 +66,33 @@ create table if not exists rate_events (
 );
 create index if not exists rate_events_lookup_idx on rate_events (bucket, key, created_at);
 create index if not exists rate_events_created_idx on rate_events (created_at);
+
+-- Customer accounts live in Neon Auth (neon_auth."user", same database); these
+-- tables hold what the site adds. No foreign key into the Neon-managed schema:
+-- reads use a left join, so a deleted account just shows up as "Deleted account".
+create table if not exists customer_profiles (
+  user_id        uuid primary key,
+  phone          text not null default '',
+  avatar_url     text not null default '',
+  avatar_file_id text not null default '',
+  updated_at     timestamptz not null default now()
+);
+
+-- One chat thread per customer with the designer.
+create table if not exists conversations (
+  id              serial primary key,
+  user_id         uuid not null unique,
+  last_message_at timestamptz not null default now(),
+  admin_unread    int not null default 0,
+  user_unread     int not null default 0
+);
+create index if not exists conversations_recent_idx on conversations (last_message_at desc);
+
+create table if not exists chat_messages (
+  id              bigserial primary key,
+  conversation_id int not null references conversations(id) on delete cascade,
+  sender          text not null check (sender in ('user', 'admin')),
+  body            text not null check (length(body) between 1 and 2000),
+  created_at      timestamptz not null default now()
+);
+create index if not exists chat_messages_thread_idx on chat_messages (conversation_id, id);

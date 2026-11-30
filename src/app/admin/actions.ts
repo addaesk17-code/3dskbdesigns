@@ -5,12 +5,14 @@ import { redirect } from "next/navigation";
 import { refresh, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth/admin";
 import { getAuth } from "@/lib/auth/server";
+import { clearSignedInHint, setSignedInHint } from "@/lib/auth/hint";
 import { sql } from "@/lib/db";
 import { TAG_PROJECTS, TAG_SITE } from "@/lib/data";
 import { withDefaults, type Media, type SiteContent } from "@/lib/content";
 import { isOurMediaUrl } from "@/lib/media";
 import { deleteImageKitFiles, verifyImageKitFile } from "@/lib/imagekit-admin";
-import { clearEvents, clientIp, countRecent, hashKey, recordEvent } from "@/lib/rate-limit";
+import { attempt, clearEvents, clientIp, forget, hashKey } from "@/lib/rate-limit";
+import { adminChats, isThreadId, MAX_MESSAGE, type ChatMessage } from "@/lib/chat";
 
 export type FormState = { error?: string; ok?: string } | null;
 
@@ -123,23 +125,26 @@ export async function signInAction(_prev: FormState, form: FormData): Promise<Fo
   // Slow down password guessing: 5 failures per IP or per email, then 15 minutes off.
   const ipKey = hashKey(await clientIp());
   const emailKey = hashKey(email);
-  const [byIp, byEmail] = await Promise.all([
-    countRecent("login", ipKey, 15),
-    countRecent("login", emailKey, 15),
-  ]);
-  if (byIp >= 5 || byEmail >= 5) return { error: "Too many attempts. Try again in 15 minutes." };
+  const tried = await attempt("login", [ipKey, emailKey], 5, 15);
+  if (tried.over) return { error: "Too many attempts. Try again in 15 minutes." };
 
   const { error } = await getAuth().signIn.email({ email, password });
   if (error) {
-    await recordEvent("login", ipKey, emailKey);
+    if ((error.status ?? 0) >= 500) {
+      await forget(tried.ids); // an outage isn't a wrong guess
+      return { error: "We couldn't reach the sign-in service. Please try again in a moment." };
+    }
     return { error: "Email or password is wrong." };
   }
-  await Promise.all([clearEvents("login", ipKey), clearEvents("login", emailKey)]);
+  // A success drops only its own attempt from the IP's count: customers can sign in here
+  // too, and clearing the IP's would let any account holder reset the limit between guesses.
+  // Best-effort: a cleanup hiccup must not report a sign-in that worked as a failure.
+  await Promise.all([forget(tried.ids).catch(() => {}), clearEvents("login", emailKey).catch(() => {}), setSignedInHint()]);
   redirect("/admin");
 }
 
 export async function signOutAction() {
-  await getAuth().signOut();
+  await Promise.all([getAuth().signOut(), clearSignedInHint()]);
   redirect("/admin/sign-in");
 }
 
@@ -295,4 +300,16 @@ export async function deleteMessageAction(form: FormData) {
   const id = Number(form.get("id"));
   if (id) await sql()`delete from messages where id = ${id}`;
   refresh();
+}
+
+// ---------- customer chats ----------
+
+export async function replyToChatAction(id: number, text: string): Promise<{ message?: ChatMessage; error?: string }> {
+  await requireAdmin();
+  const body = typeof text === "string" ? text.trim() : "";
+  if (!body) return { error: "Write a reply first." };
+  if (body.length > MAX_MESSAGE) return { error: `Keep replies under ${MAX_MESSAGE} characters.` };
+  if (!isThreadId(id)) return { error: "That chat no longer exists." };
+  const message = await adminChats.reply(id, body);
+  return message ? { message } : { error: "That chat no longer exists." };
 }

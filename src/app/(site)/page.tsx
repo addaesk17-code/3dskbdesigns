@@ -5,6 +5,7 @@ import { Reveal } from "@/components/reveal";
 import { WorkGrid } from "@/components/work-grid";
 import { ContactForm } from "@/components/contact-form";
 import { CIRCLE, CursorGlow, Drawn, Magnetic, PosterFan, ScrollWords, SQUIGGLE, type FanCard } from "@/components/fx";
+import { AccountInvite } from "@/components/account-invite";
 
 const POSTER_TONES = ["bg-brand text-night", "bg-cream text-night", "bg-night text-brand", "bg-accent text-on-accent", "bg-brand-ink text-cream"];
 
@@ -269,6 +270,7 @@ export default async function Home() {
               <ContactForm services={c.services.items.map((s) => s.title)} />
             </Reveal>
           </div>
+          <AccountInvite className="mt-10 md:mt-14" />
         </div>
       </section>
     </main>

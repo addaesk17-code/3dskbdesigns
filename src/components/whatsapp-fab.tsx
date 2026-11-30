@@ -1,3 +1,7 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 export function ChatIcon({ className = "size-8 md:size-9" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -9,6 +13,8 @@ export function ChatIcon({ className = "size-8 md:size-9" }: { className?: strin
 
 /** Floating WhatsApp button, bottom-right on every public page. Pure CSS, no JavaScript. */
 export function WhatsAppFab({ href }: { href: string }) {
+  // The account page has its own chat box, and this button would cover its Send button on phones.
+  if (usePathname().startsWith("/account")) return null;
   return (
     <a
       href={href}

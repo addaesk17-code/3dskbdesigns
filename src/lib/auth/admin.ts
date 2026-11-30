@@ -11,6 +11,14 @@ function allowedEmails(): string[] {
     .filter(Boolean);
 }
 
+/** Optional ADMIN_USER_IDS (comma separated Neon Auth user ids) pins admin to those accounts. */
+function allowedIds(): string[] {
+  return (process.env.ADMIN_USER_IDS ?? "")
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
+}
+
 export type AdminUser = { id: string; email: string; name: string };
 
 /** The signed-in admin, or null. Never trust the UI: every admin action calls this. */
@@ -22,6 +30,10 @@ export async function getAdmin(): Promise<AdminUser | null> {
   // A verified email is required: an unverified account using the owner's
   // address (e.g. if sign-up were ever re-enabled) must never become admin.
   if (!user || !email || user.emailVerified !== true || !allowedEmails().includes(email)) return null;
+  // Customers can sign up, so an email alone is a weaker key: if an account's address
+  // could ever be changed to the owner's, the id still wouldn't match.
+  const ids = allowedIds();
+  if (ids.length && !ids.includes(user.id)) return null;
   return { id: user.id, email, name: user.name ?? "" };
 }
 

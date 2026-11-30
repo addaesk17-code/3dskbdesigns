@@ -36,3 +36,29 @@ export async function verifyImageKitFile(fileId: string, url: string): Promise<b
   const clean = (u: string) => u.split("?")[0];
   return typeof details.url === "string" && clean(details.url) === clean(url);
 }
+
+/**
+ * Upload a file from the server with the private key. The folder is always chosen
+ * here, never by the browser, and names are unique so nothing can be overwritten.
+ * (Customers never get an upload signature: with one they could choose their own
+ * folder and overwrite the portfolio's files.)
+ */
+export async function uploadImageKitFile(file: Blob, fileName: string, folder: string): Promise<{ fileId: string; url: string }> {
+  const key = process.env.IMAGEKIT_PRIVATE_KEY;
+  if (!key) throw new Error("IMAGEKIT_PRIVATE_KEY is not set");
+  const form = new FormData();
+  form.set("file", file, fileName);
+  form.set("fileName", fileName);
+  form.set("folder", folder);
+  form.set("useUniqueFileName", "true");
+  form.set("overwriteFile", "false");
+  const res = await fetch("https://upload.imagekit.io/api/v1/files/upload", {
+    method: "POST",
+    headers: { Authorization: "Basic " + Buffer.from(key + ":").toString("base64") },
+    body: form,
+  });
+  if (!res.ok) throw new Error(`ImageKit upload failed (${res.status})`);
+  const out = (await res.json()) as { fileId?: string; url?: string };
+  if (!out.fileId || !out.url) throw new Error("ImageKit upload returned no file");
+  return { fileId: out.fileId, url: out.url };
+}

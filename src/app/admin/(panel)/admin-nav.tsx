@@ -8,12 +8,13 @@ const LINKS = [
   { href: "/admin", label: "Dashboard", icon: "◐" },
   { href: "/admin/projects", label: "Projects", icon: "▦" },
   { href: "/admin/content", label: "Site content", icon: "✎" },
+  { href: "/admin/chats", label: "Chats", icon: "◍" },
   { href: "/admin/messages", label: "Messages", icon: "✉" },
   { href: "/admin/categories", label: "Categories", icon: "◇" },
 ];
 
 /** Sidebar links with an orange pill that slides to the current page. */
-export function AdminNav({ unread }: { unread: number }) {
+export function AdminNav({ unread, chats }: { unread: number; chats: number }) {
   const path = usePathname();
   const active = (href: string) => (href === "/admin" ? path === href : path.startsWith(href));
   return (
@@ -30,9 +31,10 @@ export function AdminNav({ unread }: { unread: number }) {
             {on && <motion.span layoutId="admin-nav" className="absolute inset-0 rounded-full bg-brand" transition={{ type: "spring", bounce: 0.2, duration: 0.5 }} />}
             <span aria-hidden className="relative w-4 text-center">{l.icon}</span>
             <span className="relative font-medium">{l.label}</span>
-            {l.href === "/admin/messages" && unread > 0 && (
-              <span className="relative ml-auto rounded-full bg-accent px-2 py-0.5 font-mono text-[10px] font-bold text-on-accent">{unread}</span>
-            )}
+            {(() => {
+              const n = l.href === "/admin/messages" ? unread : l.href === "/admin/chats" ? chats : 0;
+              return n > 0 && <span className="relative ml-auto rounded-full bg-accent px-2 py-0.5 font-mono text-[10px] font-bold text-on-accent">{n}</span>;
+            })()}
           </Link>
         );
       })}

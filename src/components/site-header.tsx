@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "motion/react";
+import { useSignedIn } from "./use-signed-in";
 
 const LINKS = [
   { href: "/#work", label: "Work" },
@@ -27,6 +28,13 @@ export function SiteHeader({ name }: { name: string }) {
   });
   const [first, ...rest] = name.split(" ");
   const close = () => setOpen(false);
+  const signedIn = useSignedIn();
+  const menuLinks = [
+    ...LINKS,
+    ...(signedIn
+      ? [{ href: "/account", label: "Account" }]
+      : [{ href: "/sign-in", label: "Sign in" }, { href: "/sign-up", label: "Sign up" }]),
+  ];
 
   return (
     <>
@@ -53,6 +61,23 @@ export function SiteHeader({ name }: { name: string }) {
                 <span className="absolute inset-x-4 bottom-1 h-px origin-left scale-x-0 bg-brand transition-transform duration-300 group-hover:scale-x-100" />
               </Link>
             ))}
+            {signedIn ? (
+              <Link href="/account" className="rounded-full px-4 py-2 text-sm font-medium text-white/75 transition hover:text-white">
+                Account
+              </Link>
+            ) : (
+              <>
+                <Link href="/sign-in" className="rounded-full px-4 py-2 text-sm font-medium text-white/75 transition hover:text-white">
+                  Sign in
+                </Link>
+                <Link
+                  href="/sign-up"
+                  className="hidden rounded-full border border-white/30 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white hover:bg-white hover:text-night lg:inline-flex"
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
             <Link href="/contact" className="ml-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-night transition hover:bg-white">
               Let&apos;s talk
             </Link>
@@ -83,7 +108,7 @@ export function SiteHeader({ name }: { name: string }) {
             className="grain fixed inset-0 z-40 flex flex-col justify-center bg-night px-8 text-white md:hidden"
           >
             <ul className="space-y-2">
-              {LINKS.map((l, i) => (
+              {menuLinks.map((l, i) => (
                 <motion.li
                   key={l.href}
                   initial={{ opacity: 0, y: 30 }}
@@ -91,7 +116,7 @@ export function SiteHeader({ name }: { name: string }) {
                   transition={{ delay: reduce ? 0 : 0.2 + i * 0.06, duration: 0.5 }}
                 >
                   <Link href={l.href} onClick={close} className="flex items-baseline gap-4 font-display text-5xl font-bold tracking-tight">
-                    <span className="font-mono text-xs text-brand">0{i + 1}</span>
+                    <span className="font-mono text-xs text-brand">{String(i + 1).padStart(2, "0")}</span>
                     {l.label}
                   </Link>
                 </motion.li>
